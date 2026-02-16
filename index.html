@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carthago Express - Price Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #f0f0f0;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .item-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .item-name {
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+            font-size: 14px;
+        }
+        
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qty-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .qty-display {
+            width: 35px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .item-price {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 65px;
+            text-align: right;
+            font-size: 15px;
+        }
+        
+        .volume-option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .volume-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .volume-option h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .volume-option .size {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .volume-option .price {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .extras-section {
+            margin-top: 20px;
+        }
+        
+        .extra-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .checkbox-container label {
+            font-size: 14px;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .total-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .total-row.main {
+            font-size: 24px;
+            font-weight: bold;
+            border-top: 2px solid rgba(255,255,255,0.3);
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        
+        .reset-btn {
+            width: 100%;
+            padding: 15px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        .comparison {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .comparison strong {
+            color: #856404;
+            font-size: 16px;
+        }
+        
+        .category-title {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            color: white;
+            font-size: 13px;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚚 Carthago Express Services</h1>
+        <div class="subtitle">Calgary Junk Removal - Price Calculator</div>
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('items')">Per Item</button>
+            <button class="tab-btn" onclick="switchTab('volume')">Volume</button>
+        </div>
+        
+        <!-- PER ITEM TAB -->
+        <div id="items-tab" class="tab-content active">
+            <div class="item-group">
+                <div class="category-title">💺 Furniture</div>
+                <div class="item-row">
+                    <span class="item-name">Sofa/Couch</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('sofa', -1)">−</button>
+                        <span class="qty-display" id="sofa-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('sofa', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="sofa-price">$0</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-name">Chair/Loveseat</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('chair', -1)">−</button>
+                        <span class="qty-display" id="chair-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('chair', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="chair-price">$0</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-name">Mattress</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('mattress', -1)">−</button>
+                        <span class="qty-display" id="mattress-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('mattress', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="mattress-price">$0</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-name">Dresser</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('dresser', -1)">−</button>
+                        <span class="qty-display" id="dresser-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('dresser', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="dresser-price">$0</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-name">Desk/Table</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('desk', -1)">−</button>
+                        <span class="qty-display" id="desk-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('desk', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="desk-price">$0</span>
+                </div>
+            </div>
+            
+            <div class="item-group">
+                <div class="category-title">🔌 Appliances</div>
+                <div class="item-row">
+                    <span class="item-name">Fridge/Freezer</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('fridge', -1)">−</button>
+                        <span class="qty-display" id="fridge-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('fridge', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="fridge-price">$0</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-name">Washer/Dryer</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('washer', -1)">−</button>
+                        <span class="qty-display" id="washer-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('washer', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="washer-price">$0</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-name">Stove/Dishwasher</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('stove', -1)">−</button>
+                        <span class="qty-display" id="stove-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('stove', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="stove-price">$0</span>
+                </div>
+            </div>
+            
+            <div class="item-group">
+                <div class="category-title">📦 Other Items</div>
+                <div class="item-row">
+                    <span class="item-name">Boxes (each)</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('boxes', -1)">−</button>
+                        <span class="qty-display" id="boxes-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('boxes', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="boxes-price">$0</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-name">TV/Monitor</span>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="changeQty('tv', -1)">−</button>
+                        <span class="qty-display" id="tv-qty">0</span>
+                        <button class="qty-btn" onclick="changeQty('tv', 1)">+</button>
+                    </div>
+                    <span class="item-price" id="tv-price">$0</span>
+                </div>
+            </div>
+            
+            <div class="extras-section">
+                <div class="item-group">
+                    <div class="category-title">➕ Additional Fees</div>
+                    <div class="extra-item">
+                        <div class="checkbox-container">
+                            <input type="checkbox" id="stairs" onchange="calculate()">
+                            <label for="stairs">Extra Stairs</label>
+                        </div>
+                        <span class="item-price">$35</span>
+                    </div>
+                    <div class="extra-item">
+                        <div class="checkbox-container">
+                            <input type="checkbox" id="sameday" onchange="calculate()">
+                            <label for="sameday">Same-Day Rush</label>
+                        </div>
+                        <span class="item-price">$60</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="comparison"></div>
+        </div>
+        
+        <!-- VOLUME TAB -->
+        <div id="volume-tab" class="tab-content">
+            <div class="volume-option" onclick="selectVolume('single', 89)">
+                <h3>Single Item</h3>
+                <div class="size">1 item (sofa, mattress, appliance)</div>
+                <div class="price">$89</div>
+            </div>
+            <div class="volume-option" onclick="selectVolume('extrasmall', 119)">
+                <h3>Extra Small Load</h3>
+                <div class="size">⅛ truck (3ft × 3ft × 3ft)</div>
+                <div class="price">$119</div>
+            </div>
+            <div class="volume-option" onclick="selectVolume('small', 199)">
+                <h3>Small Load</h3>
+                <div class="size">¼ truck (3ft × 8ft × 5ft)</div>
+                <div class="price">$199</div>
+            </div>
+            <div class="volume-option" onclick="selectVolume('medium', 315)">
+                <h3>Medium Load</h3>
+                <div class="size">½ truck (6ft × 8ft × 5ft)</div>
+                <div class="price">$315</div>
+            </div>
+            <div class="volume-option" onclick="selectVolume('large', 449)">
+                <h3>Large Load</h3>
+                <div class="size">¾ truck (9ft × 8ft × 5ft)</div>
+                <div class="price">$449</div>
+            </div>
+            <div class="volume-option" onclick="selectVolume('extralarge', 525)">
+                <h3>Extra Large Load</h3>
+                <div class="size">⅞ truck (10ft × 8ft × 5ft)</div>
+                <div class="price">$525</div>
+            </div>
+            <div class="volume-option" onclick="selectVolume('full', 649)">
+                <h3>Full Truck</h3>
+                <div class="size">Full truck (12ft × 8ft × 5ft)</div>
+                <div class="price">$649</div>
+            </div>
+        </div>
+        
+        <!-- TOTAL SECTION -->
+        <div class="total-section">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span id="subtotal">$0.00</span>
+            </div>
+            <div class="total-row">
+                <span>GST (5%):</span>
+                <span id="gst">$0.00</span>
+            </div>
+            <div class="total-row main">
+                <span>TOTAL:</span>
+                <span id="total">$0.00</span>
+            </div>
+            <button class="reset-btn" onclick="resetCalculator()">Reset Calculator</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <strong>Carthago Express Services</strong><br>
+        Calgary's Trusted Junk Removal<br>
+        📞 <a href="tel:+1234567890">Call for FREE Quote</a>
+    </div>
+
+    <script>
+        // Pricing structure with quantity discounts
+        const prices = {
+            sofa: [129, 70, 60, 55],
+            chair: [69, 40, 35, 30],
+            mattress: [80, 45, 40, 35],
+            dresser: [89, 50, 45, 40],
+            desk: [89, 50, 45, 40],
+            fridge: [119, 60, 55, 50],
+            washer: [99, 55, 50, 45],
+            stove: [89, 50, 45, 40],
+            boxes: [10, 10, 10, 10],
+            tv: [35, 20, 18, 15]
+        };
+        
+        const volumePrices = {
+            single: 89,
+            extrasmall: 119,
+            small: 199,
+            medium: 315,
+            large: 449,
+            extralarge: 525,
+            full: 649
+        };
+        
+        let quantities = {};
+        let selectedVolume = null;
+        let volumePrice = 0;
+        
+        // Initialize quantities
+        Object.keys(prices).forEach(item => quantities[item] = 0);
+        
+        function changeQty(item, change) {
+            quantities[item] = Math.max(0, quantities[item] + change);
+            document.getElementById(item + '-qty').textContent = quantities[item];
+            calculate();
+        }
+        
+        function calculateItemPrice(item) {
+            const qty = quantities[item];
+            if (qty === 0) return 0;
+            
+            let total = 0;
+            const itemPrices = prices[item];
+            
+            for (let i = 0; i < qty; i++) {
+                if (i < itemPrices.length) {
+                    total += itemPrices[i];
+                } else {
+                    // Use last price in array for additional items
+                    total += itemPrices[itemPrices.length - 1];
+                }
+            }
+            
+            return total;
+        }
+        
+        function calculate() {
+            let itemTotal = 0;
+            
+            // Calculate per-item total
+            Object.keys(prices).forEach(item => {
+                const price = calculateItemPrice(item);
+                itemTotal += price;
+                document.getElementById(item + '-price').textContent = '$' + price;
+            });
+            
+            // Add extra fees
+            if (document.getElementById('stairs')?.checked) itemTotal += 35;
+            if (document.getElementById('sameday')?.checked) itemTotal += 60;
+            
+            let finalSubtotal = itemTotal;
+            
+            // Show comparison if volume pricing would be better
+            const totalItems = Object.values(quantities).reduce((a, b) => a + b, 0);
+            let suggestedVolume = null;
+            
+            if (totalItems >= 1 && itemTotal > 0) {
+                if (itemTotal > 525) suggestedVolume = { name: 'Full Truck', price: 649 };
+                else if (itemTotal > 449) suggestedVolume = { name: 'Extra Large', price: 525 };
+                else if (itemTotal > 315) suggestedVolume = { name: 'Large Load', price: 449 };
+                else if (itemTotal > 199) suggestedVolume = { name: 'Medium Load', price: 315 };
+                else if (itemTotal > 119) suggestedVolume = { name: 'Small Load', price: 199 };
+                
+                const comparisonDiv = document.getElementById('comparison');
+                if (suggestedVolume && suggestedVolume.price < itemTotal) {
+                    const savings = itemTotal - suggestedVolume.price;
+                    comparisonDiv.innerHTML = `
+                        <div class="comparison">
+                            <strong>💡 Save $${savings}!</strong><br>
+                            Use "${suggestedVolume.name}" pricing instead: $${suggestedVolume.price}
+                        </div>
+                    `;
+                    finalSubtotal = suggestedVolume.price;
+                } else {
+                    comparisonDiv.innerHTML = '';
+                }
+            } else {
+                document.getElementById('comparison').innerHTML = '';
+            }
+            
+            updateTotal(finalSubtotal);
+        }
+        
+        function selectVolume(type, price) {
+            // Remove previous selection
+            document.querySelectorAll('.volume-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Add selection to clicked option
+            event.target.closest('.volume-option').classList.add('selected');
+            
+            selectedVolume = type;
+            volumePrice = price;
+            updateTotal(price);
+        }
+        
+        function updateTotal(subtotal) {
+            const gst = subtotal * 0.05;
+            const total = subtotal + gst;
+            
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('gst').textContent = '$' + gst.toFixed(2);
+            document.getElementById('total').textContent = '$' + total.toFixed(2);
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-tab').classList.add('active');
+            
+            if (tab === 'volume') {
+                updateTotal(volumePrice);
+            } else {
+                calculate();
+            }
+        }
+        
+        function resetCalculator() {
+            Object.keys(quantities).forEach(item => {
+                quantities[item] = 0;
+                document.getElementById(item + '-qty').textContent = '0';
+                document.getElementById(item + '-price').textContent = '$0';
+            });
+            
+            if (document.getElementById('stairs')) document.getElementById('stairs').checked = false;
+            if (document.getElementById('sameday')) document.getElementById('sameday').checked = false;
+            
+            document.querySelectorAll('.volume-option').forEach(el => el.classList.remove('selected'));
+            
+            selectedVolume = null;
+            volumePrice = 0;
+            
+            updateTotal(0);
+            document.getElementById('comparison').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
